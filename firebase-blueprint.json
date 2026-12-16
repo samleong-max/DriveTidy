@@ -1,0 +1,185 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private workspace settings and identity record for an authenticated DriveTidy user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user who owns this workspace profile.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified Google account email address.",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name shown in the DriveTidy workspace.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "preferredScanMode": {
+          "type": "string",
+          "description": "Preferred My Drive source scan mode.",
+          "enum": ["root", "recent"]
+        },
+        "selectedWarehouseRootId": {
+          "type": "string",
+          "description": "Selected Shared Drive filter ID or 'all-shared-drives' or empty string.",
+          "minLength": 0,
+          "maxLength": 128,
+          "pattern": "^(|all-shared-drives|[a-zA-Z0-9_\\-]+)$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "email",
+        "displayName",
+        "preferredScanMode",
+        "selectedWarehouseRootId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ActivityRecord": {
+      "title": "ActivityRecord",
+      "description": "Traceable audit log entry for a file moved from My Drive to a Shared Drive folder.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user who executed the move.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fileId": {
+          "type": "string",
+          "description": "Google Drive file ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fileName": {
+          "type": "string",
+          "description": "Original name of the moved Drive file.",
+          "minLength": 1,
+          "maxLength": 260
+        },
+        "category": {
+          "type": "string",
+          "description": "Classified Drive file category.",
+          "enum": ["sheets", "slides", "docs", "pdf", "image", "other"]
+        },
+        "fromLocation": {
+          "type": "string",
+          "description": "Human-readable original My Drive location.",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "originalParentIds": {
+          "type": "array",
+          "description": "Original My Drive parent folder IDs used for undo."
+        },
+        "destinationPath": {
+          "type": "string",
+          "description": "Target Shared Drive folder path.",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "destinationFolderId": {
+          "type": "string",
+          "description": "Target Shared Drive folder ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "isNewFolderCreated": {
+          "type": "boolean",
+          "description": "Whether a new Shared Drive folder was created during the move."
+        },
+        "approvedBy": {
+          "type": "string",
+          "description": "Display name or email of the user who approved the move.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "timestampIso": {
+          "type": "string",
+          "description": "ISO-8601 client timestamp recorded at move execution.",
+          "minLength": 10,
+          "maxLength": 40
+        },
+        "webViewLink": {
+          "type": "string",
+          "description": "Direct Google Drive web URL for the moved file.",
+          "minLength": 8,
+          "maxLength": 512,
+          "pattern": "^https://"
+        },
+        "undone": {
+          "type": "boolean",
+          "description": "Terminal flag indicating whether the move was undone."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the activity record was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the activity record was last modified."
+        }
+      },
+      "required": [
+        "ownerId",
+        "fileId",
+        "fileName",
+        "category",
+        "fromLocation",
+        "originalParentIds",
+        "destinationPath",
+        "destinationFolderId",
+        "isNewFolderCreated",
+        "approvedBy",
+        "timestampIso",
+        "webViewLink",
+        "undone",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Owner-only user profile and persisted DriveTidy preferences."
+    },
+    "/users/{userId}/activityRecords/{recordId}": {
+      "schema": {
+        "$ref": "#/entities/ActivityRecord"
+      },
+      "description": "Owner-only move history records scoped beneath the parent user profile."
+    }
+  }
+}

@@ -1,0 +1,230 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DriveTidy — Move Confirmation</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="0a0b7dc0e6da7148===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1A73E8',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#1765CC',
+        'primary-container': '#E8F0FE',
+        'on-primary-container': '#1967D2',
+        'surface': '#FFFFFF',
+        'on-surface': '#202124',
+        'on-surface-variant': '#5F6368',
+        'surface-container-low': '#F8F9FA',
+        'surface-container': '#F1F3F4',
+        'surface-container-high': '#E8EAED',
+        'outline': '#DADCE0',
+        'outline-variant': '#E8EAED',
+        'success-container': '#E6F4EA',
+        'on-success-container': '#137333',
+        'success': '#137333',
+        'on-success': '#FFFFFF',
+        'error': '#D93025',
+        'on-error': '#FFFFFF',
+        'error-container': '#FCE8E6',
+        'on-error-container': '#C5221F',
+        'sheets-green': '#0F9D58',
+        'slides-yellow': '#F4B400',
+        'docs-blue': '#4285F4',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Radio Canada Big"', 'sans-serif'],
+        'body': ['"Radio Canada Big"', 'sans-serif'],
+        'label': ['"Radio Canada Big"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Radio+Canada+Big:wght@400;500;600;700&amp;family=Red+Hat+Display:wght@500;600;700&amp;family=Red+Hat+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col">
+    <!-- Persistent Top Header Bar -->
+    <header class="h-16 shrink-0 bg-surface border-b border-outline-variant px-gutter-lg flex items-center justify-between">
+      <div class="flex items-center gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-8 h-8 rounded bg-primary flex items-center justify-center text-on-primary">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">inventory_2</span>
+          </div>
+          <span data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">DriveTidy</span>
+        </div>
+        <span class="h-4 w-px bg-outline-variant" aria-hidden="true"></span>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Acme Team • Shared Drive Warehouse</span>
+      </div>
+
+      <div class="flex items-center gap-gutter-sm">
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant hidden sm:inline">alex.chen@acmeteam.com</span>
+        <div class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center" title="Alex Chen">
+          <span data-design-text-token="label-md" class="font-label text-label-md">AC</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Workspace Body -->
+    <div class="flex-1 flex min-h-0">
+      <!-- Persistent Left Navigation Sidebar -->
+      <aside class="w-64 shrink-0 bg-surface-container-low border-r border-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
+        <nav aria-label="Primary navigation" class="flex flex-col gap-gutter-xs">
+          <a href="#" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-md py-2.5 rounded-full bg-primary-container text-on-primary-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">inbox</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Auto-Sort Feed</span>
+          </a>
+          <a href="#" class="flex items-center gap-gutter-sm px-gutter-md py-2.5 rounded-full text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">history</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Activity Log</span>
+          </a>
+          <a href="#" class="flex items-center justify-between px-gutter-md py-2.5 rounded-full text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">folder_open</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Manual Organize (1)</span>
+            </span>
+          </a>
+        </nav>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="flex-1 bg-surface p-gutter-xl flex flex-col items-center justify-center">
+        <div class="w-full max-w-2xl flex flex-col gap-gutter-md">
+          <!-- Centered Confirmation Card -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="w-full rounded-md bg-surface border border-outline-variant shadow-sm p-gutter-xl flex flex-col gap-gutter-lg">
+            <header class="flex flex-col items-center text-center gap-gutter-sm">
+              <div class="w-12 h-12 rounded-full bg-success-container text-on-success-container flex items-center justify-center">
+                <span class="material-symbols-outlined text-[28px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+              </div>
+              <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums text-balance">
+                3 files organized • 1 new warehouse folder created
+              </h1>
+            </header>
+
+            <!-- Compact List of Moved Files -->
+            <ul class="divide-y divide-outline-variant rounded border border-outline-variant bg-surface-container-low">
+              <li class="px-gutter-md py-3 flex flex-wrap items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z" fill="#0F9D58"></path>
+                    <path d="M14 2v6h6" fill="#87CEAC"></path>
+                    <path d="M8 13h8v1.5H8V13zm0 3h8v1.5H8V16zm3-5.5h2v7h-2v-7z" fill="#FFFFFF"></path>
+                  </svg>
+                  <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Q3_Budget_Forecast.xlsx</span>
+                </div>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Warehouse / Finance / 2026 Budgets</span>
+              </li>
+
+              <li class="px-gutter-md py-3 flex flex-wrap items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z" fill="#F4B400"></path>
+                    <path d="M14 2v6h6" fill="#FDE293"></path>
+                    <rect x="7.5" y="11" width="9" height="6.5" rx="0.75" fill="#FFFFFF"></rect>
+                  </svg>
+                  <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Client_Pitch_Deck_v4.pptx</span>
+                </div>
+                <div class="flex items-center gap-gutter-sm">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Warehouse / Sales / Acme Corp Pitch</span>
+                  <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" class="inline-flex items-center px-gutter-sm py-0.5 rounded-sm bg-success-container text-on-success-container">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">New</span>
+                  </span>
+                </div>
+              </li>
+
+              <li class="px-gutter-md py-3 flex flex-wrap items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z" fill="#0F9D58"></path>
+                    <path d="M14 2v6h6" fill="#87CEAC"></path>
+                    <path d="M8 13h8v1.5H8V13zm0 3h8v1.5H8V16zm3-5.5h2v7h-2v-7z" fill="#FFFFFF"></path>
+                  </svg>
+                  <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Weekly_Ops_Tracker.xlsx</span>
+                </div>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Warehouse / Operations / Trackers</span>
+              </li>
+            </ul>
+
+            <!-- Two Secondary Buttons -->
+            <footer class="flex items-center justify-center gap-gutter-md">
+              <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-2 rounded bg-surface text-on-surface border border-outline hover:bg-surface-container-low transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">undo</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Undo</span>
+              </button>
+              <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-2 rounded bg-surface text-on-surface border border-outline hover:bg-surface-container-low transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">history</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">View Activity Log</span>
+              </button>
+            </footer>
+          </article>
+
+          <!-- Light Blue Callout Banner -->
+          <div class="w-full rounded-md bg-primary-container border border-outline-variant px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-sm text-on-primary-container">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">info</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-primary-container">
+                1 unapproved file remaining (Brainstorm_Notes_Draft.docx)
+              </span>
+            </div>
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center px-gutter-md py-2 rounded bg-primary text-on-primary hover:bg-primary-hover transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg tabular-nums">Review Unapproved Files (1)</span>
+            </button>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

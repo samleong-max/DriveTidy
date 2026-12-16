@@ -1,0 +1,384 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DriveTidy — Auto-Sort File Feed</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="0a0b7dc0e6da7148===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1A73E8',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#1765CC',
+        'primary-container': '#E8F0FE',
+        'on-primary-container': '#1967D2',
+        'surface': '#FFFFFF',
+        'on-surface': '#202124',
+        'on-surface-variant': '#5F6368',
+        'surface-container-low': '#F8F9FA',
+        'surface-container': '#F1F3F4',
+        'surface-container-high': '#E8EAED',
+        'outline': '#DADCE0',
+        'outline-variant': '#E8EAED',
+        'success-container': '#E6F4EA',
+        'on-success-container': '#137333',
+        'success': '#137333',
+        'on-success': '#FFFFFF',
+        'error': '#D93025',
+        'on-error': '#FFFFFF',
+        'error-container': '#FCE8E6',
+        'on-error-container': '#C5221F',
+        'sheets-green': '#0F9D58',
+        'slides-yellow': '#F4B400',
+        'docs-blue': '#4285F4',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Radio Canada Big"', 'sans-serif'],
+        'body': ['"Radio Canada Big"', 'sans-serif'],
+        'label': ['"Radio Canada Big"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Radio+Canada+Big:wght@400;500;600;700&amp;family=Red+Hat+Display:wght@500;600;700&amp;family=Red+Hat+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col">
+    <!-- Persistent Top Header Bar -->
+    <header class="h-16 shrink-0 bg-surface border-b border-outline-variant px-gutter-lg flex items-center justify-between">
+      <div class="flex items-center gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-8 h-8 rounded bg-primary flex items-center justify-center text-on-primary">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">inventory_2</span>
+          </div>
+          <span data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">DriveTidy</span>
+        </div>
+        <span class="h-4 w-px bg-outline-variant" aria-hidden="true"></span>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Acme Team • Shared Drive Warehouse</span>
+      </div>
+
+      <div class="flex items-center gap-gutter-sm">
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant hidden sm:inline">alex.chen@acmeteam.com</span>
+        <div class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center" title="Alex Chen">
+          <span data-design-text-token="label-md" class="font-label text-label-md">AC</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Workspace Body -->
+    <div class="flex-1 flex min-h-0">
+      <!-- Persistent Left Navigation Sidebar -->
+      <aside class="w-64 shrink-0 bg-surface-container-low border-r border-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
+        <nav aria-label="Primary navigation" class="flex flex-col gap-gutter-xs">
+          <a href="#" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-md py-2.5 rounded-full bg-primary-container text-on-primary-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">inbox</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Auto-Sort Feed</span>
+          </a>
+          <a href="#" class="flex items-center gap-gutter-sm px-gutter-md py-2.5 rounded-full text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">history</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Activity Log</span>
+          </a>
+          <a href="#" class="flex items-center justify-between px-gutter-md py-2.5 rounded-full text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">folder_open</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Manual Organize (1)</span>
+            </span>
+          </a>
+        </nav>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="flex-1 bg-surface p-gutter-xl">
+        <div class="max-w-6xl mx-auto flex flex-col gap-gutter-lg">
+          <!-- Page Header & Top Action Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-md border-b border-outline-variant">
+            <div class="flex items-center gap-gutter-lg">
+              <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">
+                4 files ready to organize
+              </h1>
+              <label class="inline-flex items-center gap-gutter-sm cursor-pointer select-none">
+                <input id="select-all" type="checkbox" class="h-4 w-4 rounded-sm border-outline text-primary focus:ring-primary">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant">Select All</span>
+              </label>
+            </div>
+
+            <button id="move-all-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2.5 rounded bg-primary text-on-primary hover:bg-primary-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">drive_file_move</span>
+              <span id="move-all-label" data-design-text-token="label-lg" class="font-label text-label-lg tabular-nums">Move All Approved (3)</span>
+            </button>
+          </div>
+
+          <!-- Auto-Sort File Feed Table -->
+          <div data-component-id="table-selectable" data-component-type="table" data-component-variant="selectable" class="w-full overflow-x-auto rounded border border-outline-variant bg-surface">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-surface-container-low border-b border-outline-variant">
+                  <th scope="col" class="w-12 px-gutter-md py-3">
+                    <span class="sr-only">Approve</span>
+                  </th>
+                  <th scope="col" class="px-gutter-md py-3">
+                    <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">File</span>
+                  </th>
+                  <th scope="col" class="px-gutter-md py-3 min-w-[175px]">
+                    <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Current Location</span>
+                  </th>
+                  <th scope="col" class="w-10 px-gutter-xs py-3">
+                    <span class="sr-only">To</span>
+                  </th>
+                  <th scope="col" class="px-gutter-md py-3">
+                    <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Destination Folder (Warehouse)</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-outline-variant">
+                <!-- Row 1: Checked - Sheets - Existing -->
+                <tr aria-selected="true" class="hover:bg-surface-container-low transition-colors duration-state-change">
+                  <td class="w-12 px-gutter-md py-gutter-md">
+                    <input type="checkbox" checked class="row-check h-4 w-4 rounded-sm border-outline text-primary focus:ring-primary" aria-label="Approve Q3_Budget_Forecast.xlsx">
+                  </td>
+                  <td class="px-gutter-md py-gutter-md">
+                    <div class="flex items-center gap-gutter-sm">
+                      <!-- Google Sheets Icon -->
+                      <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z" fill="#0F9D58"></path>
+                        <path d="M14 2v6h6" fill="#87CEAC"></path>
+                        <path d="M8 13h8v1.5H8V13zm0 3h8v1.5H8V16zm3-5.5h2v7h-2v-7z" fill="#FFFFFF"></path>
+                      </svg>
+                      <a href="#" class="group inline-flex items-center gap-gutter-sm text-on-surface hover:text-primary transition-colors duration-state-change">
+                        <span data-design-text-token="title-sm" class="font-title text-title-sm">Q3_Budget_Forecast.xlsx</span>
+                        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm bg-surface-container text-on-surface-variant group-hover:bg-primary-container group-hover:text-on-primary-container">
+                          <span class="material-symbols-outlined text-[14px]" aria-hidden="true">visibility</span>
+                          <span data-design-text-token="label-sm" class="font-label text-label-sm">Review</span>
+                        </span>
+                      </a>
+                    </div>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md min-w-[175px]">
+                    <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-1 rounded-sm bg-surface-container text-on-surface-variant border border-outline-variant">
+                      <span data-design-text-token="label-md" class="font-label text-label-md">Alex&#39;s My Drive</span>
+                    </span>
+                  </td>
+                  <td class="px-gutter-xs py-gutter-md text-center text-on-surface-variant">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md">
+                    <div class="inline-flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded bg-surface-container-low border border-outline-variant">
+                      <span class="material-symbols-outlined text-[18px] text-on-surface-variant" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">folder</span>
+                      <select aria-label="Destination folder for Q3_Budget_Forecast.xlsx" class="border-0 bg-transparent py-0 pl-0 pr-6 font-body text-body-md text-on-surface focus:ring-0">
+                        <option selected>Warehouse / Finance / 2026 Budgets</option>
+                        <option>Warehouse / Finance / Quarterly Close</option>
+                        <option>Warehouse / Operations / Trackers</option>
+                      </select>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Row 2: Checked - Slides - + New Folder -->
+                <tr aria-selected="true" class="hover:bg-surface-container-low transition-colors duration-state-change">
+                  <td class="w-12 px-gutter-md py-gutter-md">
+                    <input type="checkbox" checked class="row-check h-4 w-4 rounded-sm border-outline text-primary focus:ring-primary" aria-label="Approve Client_Pitch_Deck_v4.pptx">
+                  </td>
+                  <td class="px-gutter-md py-gutter-md">
+                    <div class="flex items-center gap-gutter-sm">
+                      <!-- Google Slides Icon -->
+                      <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z" fill="#F4B400"></path>
+                        <path d="M14 2v6h6" fill="#FDE293"></path>
+                        <rect x="7.5" y="11" width="9" height="6.5" rx="0.75" fill="#FFFFFF"></rect>
+                      </svg>
+                      <a href="#" class="group inline-flex items-center gap-gutter-sm text-on-surface hover:text-primary transition-colors duration-state-change">
+                        <span data-design-text-token="title-sm" class="font-title text-title-sm">Client_Pitch_Deck_v4.pptx</span>
+                        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm bg-surface-container text-on-surface-variant group-hover:bg-primary-container group-hover:text-on-primary-container">
+                          <span class="material-symbols-outlined text-[14px]" aria-hidden="true">visibility</span>
+                          <span data-design-text-token="label-sm" class="font-label text-label-sm">Review</span>
+                        </span>
+                      </a>
+                    </div>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md min-w-[175px]">
+                    <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-1 rounded-sm bg-surface-container text-on-surface-variant border border-outline-variant">
+                      <span data-design-text-token="label-md" class="font-label text-label-md">Maya&#39;s My Drive</span>
+                    </span>
+                  </td>
+                  <td class="px-gutter-xs py-gutter-md text-center text-on-surface-variant">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md">
+                    <div class="inline-flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded bg-surface border border-outline">
+                      <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" class="inline-flex items-center px-gutter-sm py-1 rounded-sm bg-success-container text-on-success-container border border-success-container shrink-0">
+                        <span data-design-text-token="label-md" class="font-label text-label-md">+ New Folder</span>
+                      </span>
+                      <input type="text" value="Warehouse / Sales / Acme Corp Pitch" aria-label="Proposed new folder path for Client_Pitch_Deck_v4.pptx" class="w-56 border-0 bg-transparent p-0 font-body text-body-md text-on-surface focus:ring-0">
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Row 3: Checked - Sheets - Existing -->
+                <tr aria-selected="true" class="hover:bg-surface-container-low transition-colors duration-state-change">
+                  <td class="w-12 px-gutter-md py-gutter-md">
+                    <input type="checkbox" checked class="row-check h-4 w-4 rounded-sm border-outline text-primary focus:ring-primary" aria-label="Approve Weekly_Ops_Tracker.xlsx">
+                  </td>
+                  <td class="px-gutter-md py-gutter-md">
+                    <div class="flex items-center gap-gutter-sm">
+                      <!-- Google Sheets Icon -->
+                      <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z" fill="#0F9D58"></path>
+                        <path d="M14 2v6h6" fill="#87CEAC"></path>
+                        <path d="M8 13h8v1.5H8V13zm0 3h8v1.5H8V16zm3-5.5h2v7h-2v-7z" fill="#FFFFFF"></path>
+                      </svg>
+                      <a href="#" class="group inline-flex items-center gap-gutter-sm text-on-surface hover:text-primary transition-colors duration-state-change">
+                        <span data-design-text-token="title-sm" class="font-title text-title-sm">Weekly_Ops_Tracker.xlsx</span>
+                        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm bg-surface-container text-on-surface-variant group-hover:bg-primary-container group-hover:text-on-primary-container">
+                          <span class="material-symbols-outlined text-[14px]" aria-hidden="true">visibility</span>
+                          <span data-design-text-token="label-sm" class="font-label text-label-sm">Review</span>
+                        </span>
+                      </a>
+                    </div>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md min-w-[175px]">
+                    <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-1 rounded-sm bg-surface-container text-on-surface-variant border border-outline-variant">
+                      <span data-design-text-token="label-md" class="font-label text-label-md">Shared Drive (Loose)</span>
+                    </span>
+                  </td>
+                  <td class="px-gutter-xs py-gutter-md text-center text-on-surface-variant">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md">
+                    <div class="inline-flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded bg-surface-container-low border border-outline-variant">
+                      <span class="material-symbols-outlined text-[18px] text-on-surface-variant" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">folder</span>
+                      <select aria-label="Destination folder for Weekly_Ops_Tracker.xlsx" class="border-0 bg-transparent py-0 pl-0 pr-6 font-body text-body-md text-on-surface focus:ring-0">
+                        <option selected>Warehouse / Operations / Trackers</option>
+                        <option>Warehouse / Operations / SOPs</option>
+                        <option>Warehouse / Finance / 2026 Budgets</option>
+                      </select>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Row 4: Unchecked - Docs - + New Folder -->
+                <tr aria-selected="false" class="hover:bg-surface-container-low transition-colors duration-state-change">
+                  <td class="w-12 px-gutter-md py-gutter-md">
+                    <input type="checkbox" class="row-check h-4 w-4 rounded-sm border-outline text-primary focus:ring-primary" aria-label="Approve Brainstorm_Notes_Draft.docx">
+                  </td>
+                  <td class="px-gutter-md py-gutter-md">
+                    <div class="flex items-center gap-gutter-sm">
+                      <!-- Google Docs Icon -->
+                      <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z" fill="#4285F4"></path>
+                        <path d="M14 2v6h6" fill="#A1C2FA"></path>
+                        <path d="M8 12h8v1.5H8V12zm0 3h8v1.5H8V15zm0 3h5v1.5H8V18z" fill="#FFFFFF"></path>
+                      </svg>
+                      <a href="#" class="group inline-flex items-center gap-gutter-sm text-on-surface hover:text-primary transition-colors duration-state-change">
+                        <span data-design-text-token="title-sm" class="font-title text-title-sm">Brainstorm_Notes_Draft.docx</span>
+                        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm bg-surface-container text-on-surface-variant group-hover:bg-primary-container group-hover:text-on-primary-container">
+                          <span class="material-symbols-outlined text-[14px]" aria-hidden="true">visibility</span>
+                          <span data-design-text-token="label-sm" class="font-label text-label-sm">Review</span>
+                        </span>
+                      </a>
+                    </div>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md min-w-[175px]">
+                    <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-1 rounded-sm bg-surface-container text-on-surface-variant border border-outline-variant">
+                      <span data-design-text-token="label-md" class="font-label text-label-md">Alex&#39;s My Drive</span>
+                    </span>
+                  </td>
+                  <td class="px-gutter-xs py-gutter-md text-center text-on-surface-variant">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md">
+                    <div class="inline-flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded bg-surface border border-outline">
+                      <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" class="inline-flex items-center px-gutter-sm py-1 rounded-sm bg-success-container text-on-success-container border border-success-container shrink-0">
+                        <span data-design-text-token="label-md" class="font-label text-label-md">+ New Folder</span>
+                      </span>
+                      <input type="text" value="Warehouse / Marketing / Q4 Ideas" aria-label="Proposed new folder path for Brainstorm_Notes_Draft.docx" class="w-56 border-0 bg-transparent p-0 font-body text-body-md text-on-surface focus:ring-0">
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const selectAll = document.getElementById('select-all');
+      const checks = Array.from(document.querySelectorAll('.row-check'));
+      const label = document.getElementById('move-all-label');
+
+      function updateCount() {
+        const count = checks.filter(c => c.checked).length;
+        label.textContent = `Move All Approved (${count})`;
+        selectAll.checked = count === checks.length;
+        selectAll.indeterminate = count > 0 && count < checks.length;
+        checks.forEach(c => {
+          const row = c.closest('tr');
+          if (row) row.setAttribute('aria-selected', c.checked ? 'true' : 'false');
+        });
+      }
+
+      selectAll.addEventListener('change', () => {
+        checks.forEach(c => { c.checked = selectAll.checked; });
+        updateCount();
+      });
+
+      checks.forEach(c => c.addEventListener('change', updateCount));
+      updateCount();
+    })();
+  </script>
+
+
+</body></html>

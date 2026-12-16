@@ -1,0 +1,225 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidParentIdList(listVal) {
+      return listVal is list
+        && listVal.size() <= 10
+        && (listVal.size() == 0 || (listVal[0] is string && listVal[0].size() >= 1 && listVal[0].size() <= 128));
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'email',
+          'displayName',
+          'preferredScanMode',
+          'selectedWarehouseRootId',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'email',
+          'displayName',
+          'preferredScanMode',
+          'selectedWarehouseRootId',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 254
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 120
+        && data.preferredScanMode is string
+        && data.preferredScanMode in ['root', 'recent']
+        && data.selectedWarehouseRootId is string
+        && data.selectedWarehouseRootId.size() <= 128
+        && data.selectedWarehouseRootId.matches('^(|all-shared-drives|[a-zA-Z0-9_\\-]+)$')
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidActivityRecord(data, userId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'fileId',
+          'fileName',
+          'category',
+          'fromLocation',
+          'originalParentIds',
+          'destinationPath',
+          'destinationFolderId',
+          'isNewFolderCreated',
+          'approvedBy',
+          'timestampIso',
+          'webViewLink',
+          'undone',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'fileId',
+          'fileName',
+          'category',
+          'fromLocation',
+          'originalParentIds',
+          'destinationPath',
+          'destinationFolderId',
+          'isNewFolderCreated',
+          'approvedBy',
+          'timestampIso',
+          'webViewLink',
+          'undone',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && isValidId(data.fileId)
+        && data.fileName is string
+        && data.fileName.size() >= 1
+        && data.fileName.size() <= 260
+        && data.category is string
+        && data.category in ['sheets', 'slides', 'docs', 'pdf', 'image', 'other']
+        && data.fromLocation is string
+        && data.fromLocation.size() >= 1
+        && data.fromLocation.size() <= 300
+        && isValidParentIdList(data.originalParentIds)
+        && data.destinationPath is string
+        && data.destinationPath.size() >= 1
+        && data.destinationPath.size() <= 500
+        && isValidId(data.destinationFolderId)
+        && data.isNewFolderCreated is bool
+        && data.approvedBy is string
+        && data.approvedBy.size() >= 1
+        && data.approvedBy.size() <= 120
+        && data.timestampIso is string
+        && data.timestampIso.size() >= 10
+        && data.timestampIso.size() <= 40
+        && data.webViewLink is string
+        && data.webViewLink.size() >= 8
+        && data.webViewLink.size() <= 512
+        && data.webViewLink.matches('^https://.*$')
+        && data.undone is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId)
+        && isOwner(userId)
+        && (resource == null || existing().ownerId == request.auth.uid);
+
+      allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().email == request.auth.token.email
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName',
+          'preferredScanMode',
+          'selectedWarehouseRootId',
+          'updatedAt'
+        ]);
+
+      allow delete: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && existing().ownerId == request.auth.uid;
+
+      match /activityRecords/{recordId} {
+        allow get: if isValidId(userId)
+          && isValidId(recordId)
+          && isOwner(userId)
+          && (resource == null || existing().ownerId == request.auth.uid);
+
+        allow list: if isOwner(userId)
+          && existing().ownerId == request.auth.uid;
+
+        allow create: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(recordId)
+          && isOwner(userId)
+          && isValidActivityRecord(incoming(), userId)
+          && incoming().undone == false
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && get(/databases/$(database)/documents/users/$(userId)).data.ownerId == request.auth.uid;
+
+        allow update: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(recordId)
+          && isOwner(userId)
+          && isValidActivityRecord(incoming(), userId)
+          && existing().ownerId == request.auth.uid
+          && existing().undone == false
+          && incoming().undone == true
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'undone',
+            'updatedAt'
+          ]);
+
+        allow delete: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(recordId)
+          && isOwner(userId)
+          && existing().ownerId == request.auth.uid;
+      }
+    }
+  }
+}
